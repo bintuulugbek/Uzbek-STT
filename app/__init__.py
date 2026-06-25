@@ -1,0 +1,1 @@
+"""Uzbek STT service."""
