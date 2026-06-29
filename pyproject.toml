@@ -12,9 +12,18 @@ dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.34",
     "pydantic-settings>=2.5",
+    "numpy>=1.26",  # core: audio.py decode buffer + the AudioInput samples
+    "python-multipart>=0.0.9",  # core: FastAPI multipart parsing for POST /api/transcribe
 ]
 
 [project.optional-dependencies]
+# The ML stack lives behind an extra so the seam, schemas, and tests stay
+# torch-free (the stub engine path). The Dockerfile and benchmark install `.[ml]`;
+# the live image also bakes the fast weights at build time (spec §7.2 / §10).
+ml = [
+    "torch>=2.2",
+    "transformers>=4.40",
+]
 dev = [
     "ruff>=0.6",
     "mypy>=1.11",

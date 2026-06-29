@@ -1,20 +1,10 @@
 ---
-title: Uzbek STT
-emoji: 🎙️
-colorFrom: green
-colorTo: indigo
-sdk: docker
-app_port: 7860
-pinned: false
-license: apache-2.0
----
 
 # Uzbek Speech-to-Text — a deployable service
 
 An end-to-end Uzbek speech-to-text **service**: a documented REST API, a demo UI, and an
 honest multi-engine benchmark — deployed to a live public URL on a **$0 budget** (no paid
-server, no paid API, no GPU). Built to demonstrate shipping and operating software, not just
-writing it.
+server, no paid API, no GPU). Built to demonstrate shipping and operating software, not just writing it.
 
 > **Live demo:** _coming with the M1 deploy_ → `https://huggingface.co/spaces/bintuulugbek/Uzbek-STT`
 > **API docs:** `/docs` on the same URL.

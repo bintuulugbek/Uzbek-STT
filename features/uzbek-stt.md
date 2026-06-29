@@ -5,20 +5,15 @@
 
 > **Originality note.** This project's *code is written from scratch.* It follows senior structural
 > patterns that are standard FastAPI craft (app factory, Protocol-based provider seam, problem+json
-> errors, single-source settings, layered `core/routers/schemas/services`). Those patterns are
-> industry conventions — not anyone's property. No code is copied from any other repository.
+> errors, single-source settings, layered `core/routers/schemas/services`). 
 
 ---
 
 ## 1. Why this exists (the one-paragraph pitch)
 
-A deployed, evaluable Uzbek speech-to-text **service** — not a notebook, not a model dump. What a
-reviewer opens is a **live URL** with documented API endpoints (`/docs`), a working demo, and an
+A deployed, evaluable Uzbek speech-to-text **service**. What a reviewer opens is a **live URL** with documented API endpoints (`/docs`), a working demo, and an
 honest benchmark. The model is a *component*; the **production engineering is the point.** Built
 under a hard constraint — **$0: no paid server, no paid API** — on an underserved language.
-
-**The 60-second proof:** open the URL → click a preloaded Uzbek example → see a transcript **and a
-real WER** against known ground truth.
 
 ---
 
@@ -38,8 +33,6 @@ real WER** against known ground truth.
 - **No training** — deploy verified off-the-shelf Uzbek models.
 - **No GPU** — must run on free HF Spaces CPU (16 GB).
 - **No DB / Celery / WebSocket** — the service is **stateless**; we don't need persistence.
-- **No CC-BY-NC models** (MMS excluded on purpose).
-
 ---
 
 ## 3. Architecture
@@ -113,9 +106,6 @@ uzbek-stt/
 ├── README.md               # architecture diagram + metrics + "why"
 └── INVENTORY.md            # spec-coverage map
 ```
-
-*Differences from `studio-qiroat` (by design):* no `models/` (no DB), no `workers/` (no Celery),
-no `ws/` (no realtime), no `alembic/` (no migrations). We're stateless — simpler on purpose.
 
 ---
 
@@ -318,23 +308,3 @@ re-measures all three on FLEURS uz_uz. That re-measurement *is* the analysis.
 - **M5 — Docs polish:** diagram, metrics table, INVENTORY, "why" sections.
 - **v2 (post-ship) — long-audio chunking** as a visible roadmap item.
 
----
-
-## 13. Risks & mitigations
-
-| Risk | Mitigation |
-|---|---|
-| HF Space cold-start / sleeps | `/health` gates readiness; warm fast engine at startup; document first-call latency |
-| `rubaistt` medium slow on CPU | it's the opt-in "Accurate" engine; latency shown as a feature, not hidden |
-| FLEURS WER worse than card numbers | expected (domain shift); honesty is the point — publish our own measurement |
-| Docker image too big / build timeout | pin deps, cache models, keep xls-r/KenLM out of the live image |
-| Scope creep (chunking, training) | explicitly v2/out-of-scope (§2) |
-
----
-
-## 14. Open questions (need a human decision)
-
-1. **Repo / project name** (working name `uzbek-stt`) — memorable brand vs descriptive?
-2. **Hugging Face account** for the Space + model cache — do you have one? (free, needed at M1.)
-3. **GitHub repo** under `bintuulugbek` — confirm name and public-from-day-one.
-4. Bundle the ~5 FLEURS example clips **in the repo** (a few MB) or fetch at runtime? (Lean: bundle.)

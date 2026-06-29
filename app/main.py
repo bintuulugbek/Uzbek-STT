@@ -11,14 +11,19 @@ from fastapi.responses import RedirectResponse
 
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
+from app.core.middleware import RequestContextMiddleware
 from app.core.settings import get_settings
-from app.routers import health
+from app.routers import health, transcription
+from app.services.transcription import TranscriptionService
 
 
 @asynccontextmanager
 async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
     configure_logging()
-    # M2: warm the fast engine here, then flip /health readiness once weights load.
+    # Deploy-step TODO (§7.2): once the fast weights are baked into the image, warm the
+    # engine here (`app.state.transcription.warmup("fast")`) and have /health report it.
+    # Deferred deliberately so dev/test boot without the ML stack; the service lazy-loads
+    # the engine on the first transcription request instead.
     yield
 
 
@@ -39,10 +44,18 @@ def create_app() -> FastAPI:
         allow_origins=settings.cors_origins,
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["*"],
+        expose_headers=["x-request-id"],
     )
 
+    app.add_middleware(RequestContextMiddleware)
+
     register_exception_handlers(app)
+
+    # The service is built once and shared via app.state; it owns engine caching.
+    app.state.transcription = TranscriptionService(settings)
+
     app.include_router(health.router)
+    app.include_router(transcription.router)
 
     @app.get("/", include_in_schema=False)
     async def _root() -> RedirectResponse:
