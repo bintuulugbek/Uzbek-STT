@@ -1,5 +1,3 @@
----
-
 # Uzbek Speech-to-Text — a deployable service
 
 An end-to-end Uzbek speech-to-text **service**: a documented REST API, a demo UI, and an
